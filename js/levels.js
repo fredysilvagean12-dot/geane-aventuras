@@ -160,9 +160,11 @@ class Level {
   // Reparte enemigos voladores en zonas de aire libre y esquivables.
   _addFlyingEnemies() {
     const n = this.levelNumber;
-    if (n < 10) return;
     const groundY = this.groundY || 416;
-    const count = 1 + Math.floor((n - 10) / 10); // 1, 2 o 3 según el nivel
+    // Desde el nivel 1: 1 volador (1-4), 2 (5-9), y la escala original desde 10.
+    const count = n < 10
+      ? (n >= 5 ? 2 : 1)
+      : 1 + Math.floor((n - 10) / 10); // 1, 2 o 3 según el nivel
     const rects = this._placementRects();
 
     for (let i = 0; i < count; i++) {
@@ -225,14 +227,30 @@ class Level {
     return false;
   }
 
+  // ¿La moneda está justo encima de un pincho, a una altura peligrosa?
+  // Solo cuenta si su centro cae sobre el pincho y está a <= 3 tiles (96 px).
+  _coinOverSpike(x, y, w, h) {
+    const cx = x + w / 2;
+    for (const sp of this.spikes) {
+      if (cx < sp.x || cx > sp.x + sp.w) continue;
+      const gap = sp.y - (y + h);
+      if (gap >= 0 && gap <= 96) return true;
+    }
+    return false;
+  }
+
   _sanitizeCoins(rects) {
     const groundY = this.groundY || 416;
     const maxJump = 250;
     for (const coin of this.coins) {
-      const r = { x: coin.x, y: coin.y, w: coin.width, h: coin.height };
-      const ok = this._rectIsFree(r, rects) &&
-                 this._hasSurfaceBelow(coin.x + coin.width / 2, coin.y + coin.height, maxJump, rects);
-      if (ok) continue;
+      const safe = (x, y) => {
+        if (this._coinOverSpike(x, y, coin.width, coin.height)) return false;
+        const cand = { x, y, w: coin.width, h: coin.height };
+        return this._rectIsFree(cand, rects) &&
+               this._hasSurfaceBelow(x + coin.width / 2, y + coin.height, maxJump, rects);
+      };
+
+      if (safe(coin.x, coin.y)) continue;
 
       let placed = false;
       for (let d = 32; d <= 512 && !placed; d += 32) {
@@ -242,9 +260,7 @@ class Level {
             const y = coin.y + dy;
             if (x < 8 || x + coin.width > this.pixelWidth - 8) continue;
             if (y < 24 || y > groundY - 24) continue;
-            const cand = { x, y, w: coin.width, h: coin.height };
-            if (!this._rectIsFree(cand, rects)) continue;
-            if (!this._hasSurfaceBelow(x + coin.width / 2, y + coin.height, maxJump, rects)) continue;
+            if (!safe(x, y)) continue;
             coin.x = x;
             coin.y = y;
             placed = true;

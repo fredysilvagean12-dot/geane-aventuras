@@ -116,20 +116,20 @@ geane-aventuras/
 ## 7. Los 60 niveles
 
 Cada nivel se genera en `js/levels.js` (30 casos para `easy` y 30 para `hard`).
-Totales actuales: **1.783 monedas** y **577 enemigos** repartidos entre los 60 niveles (incluidos **66 voladores**).
+Totales actuales: **1.783 monedas** y **605 enemigos** repartidos entre los 60 niveles (incluidos **94 voladores**).
 
 ### Niveles fáciles (1-30)
 | # | Nombre | Ancho | Monedas | Enemigos | Tuberías | Bloques | Pinchos |
 |---|--------|-------|---------|----------|----------|---------|---------|
-| 1 | **Mundo 1-1: Valle Soleado** | 3200 px | 7 | 3 | 2 | 4 | 0 |
-| 2 | **Mundo 1-2: Colinas Verdes** | 3300 px | 14 | 4 | 2 | 5 | 0 |
-| 3 | **Mundo 1-3: Praderas con Gaps** | 3300 px | 16 | 4 | 3 | 6 | 0 |
-| 4 | **Mundo 1-4: Laderas Floridas** | 3400 px | 25 | 5 | 3 | 6 | 0 |
-| 5 | **Mundo 1-5: Fin de Pradera** | 3500 px | 17 | 6 | 4 | 9 | 0 |
-| 6 | **Mundo 2-1: Entrada a la Caverna** | 3400 px | 17 | 4 | 3 | 7 | 0 |
-| 7 | **Mundo 2-2: Cristales Azules** | 3400 px | 19 | 5 | 3 | 5 | 0 |
-| 8 | **Mundo 2-3: Pasaje Oscuro** | 3500 px | 31 | 6 | 3 | 7 | 0 |
-| 9 | **Mundo 2-4: Profundidades** | 3600 px | 18 | 7 | 3 | 5 | 0 |
+| 1 | **Mundo 1-1: Valle Soleado** | 3200 px | 7 | 4 | 2 | 4 | 0 |
+| 2 | **Mundo 1-2: Colinas Verdes** | 3300 px | 14 | 5 | 2 | 5 | 0 |
+| 3 | **Mundo 1-3: Praderas con Gaps** | 3300 px | 16 | 5 | 3 | 6 | 0 |
+| 4 | **Mundo 1-4: Laderas Floridas** | 3400 px | 25 | 6 | 3 | 6 | 0 |
+| 5 | **Mundo 1-5: Fin de Pradera** | 3500 px | 17 | 8 | 4 | 9 | 0 |
+| 6 | **Mundo 2-1: Entrada a la Caverna** | 3400 px | 17 | 6 | 3 | 7 | 0 |
+| 7 | **Mundo 2-2: Cristales Azules** | 3400 px | 19 | 7 | 3 | 5 | 0 |
+| 8 | **Mundo 2-3: Pasaje Oscuro** | 3500 px | 31 | 8 | 3 | 7 | 0 |
+| 9 | **Mundo 2-4: Profundidades** | 3600 px | 18 | 9 | 3 | 5 | 0 |
 | 10 | **Mundo 2-5: Fin de Caverna** | 3700 px | 27 | 9 | 4 | 8 | 0 |
 | 11 | **Mundo 3-1: Dunas de Arena** | 3400 px | 28 | 6 | 3 | 6 | 0 |
 | 12 | **Mundo 3-2: Calor del Desierto** | 3500 px | 17 | 7 | 3 | 6 | 0 |
@@ -155,15 +155,15 @@ Totales actuales: **1.783 monedas** y **577 enemigos** repartidos entre los 60 n
 ### Niveles difíciles (1-30)
 | # | Nombre | Ancho | Monedas | Enemigos | Tuberías | Bloques | Pinchos |
 |---|--------|-------|---------|----------|----------|---------|---------|
-| 1 | **Difícil 1-1: Caverna Hostil** | 3500 px | 21 | 7 | 3 | 5 | 12 |
-| 2 | **Difícil 1-2: Laberinto de Piedra** | 3600 px | 17 | 8 | 3 | 7 | 21 |
-| 3 | **Difícil 1-3: Pasaje Peligroso** | 3700 px | 32 | 8 | 3 | 8 | 24 |
-| 4 | **Difícil 1-4: Abismo Profundo** | 3800 px | 21 | 9 | 4 | 9 | 27 |
-| 5 | **Difícil 1-5: Fin de la Oscuridad** | 4000 px | 35 | 10 | 4 | 12 | 30 |
-| 6 | **Difícil 2-1: Volcán de Fuego** | 3600 px | 19 | 9 | 3 | 7 | 30 |
-| 7 | **Difícil 2-2: Lava Interminable** | 3700 px | 34 | 9 | 4 | 8 | 30 |
-| 8 | **Difícil 2-3: Grieta Ardiente** | 3900 px | 22 | 10 | 4 | 10 | 33 |
-| 9 | **Difícil 2-4: Montaña Ígnea** | 4100 px | 35 | 10 | 4 | 10 | 36 |
+| 1 | **Difícil 1-1: Caverna Hostil** | 3500 px | 21 | 8 | 3 | 5 | 12 |
+| 2 | **Difícil 1-2: Laberinto de Piedra** | 3600 px | 17 | 9 | 3 | 7 | 21 |
+| 3 | **Difícil 1-3: Pasaje Peligroso** | 3700 px | 32 | 9 | 3 | 8 | 24 |
+| 4 | **Difícil 1-4: Abismo Profundo** | 3800 px | 21 | 10 | 4 | 9 | 27 |
+| 5 | **Difícil 1-5: Fin de la Oscuridad** | 4000 px | 35 | 12 | 4 | 12 | 30 |
+| 6 | **Difícil 2-1: Volcán de Fuego** | 3600 px | 19 | 11 | 3 | 7 | 30 |
+| 7 | **Difícil 2-2: Lava Interminable** | 3700 px | 34 | 11 | 4 | 8 | 30 |
+| 8 | **Difícil 2-3: Grieta Ardiente** | 3900 px | 22 | 12 | 4 | 10 | 33 |
+| 9 | **Difícil 2-4: Montaña Ígnea** | 4100 px | 35 | 12 | 4 | 10 | 36 |
 | 10 | **Difícil 2-5: Volcán Final** | 4300 px | 37 | 11 | 5 | 11 | 48 |
 | 11 | **Difícil 3-1: Noche Eterna** | 3700 px | 34 | 10 | 3 | 7 | 30 |
 | 12 | **Difícil 3-2: Abismo Sideral** | 3900 px | 22 | 11 | 4 | 10 | 33 |
@@ -247,7 +247,7 @@ La repetición se hace con `_parallax()` y variación determinista (`_hash01()`)
 - Nuevos tipos `paratroopa` (tortuga con alas) y `bat` (murciélago), elegidos según el bioma: murciélago en caverna, volcán y noche; paratroopa en pradera, desierto y nieve.
 - Vuelan con patrulla horizontal y vaivén senoidal, rebotan en muros/bordes y voltean su sprite según la dirección.
 - Se pueden derrotar saltando encima: al pisarlas pierden las alas y caen como enemigo caminante.
-- Distribución: a partir del nivel 10, con 1 volador (niveles 10-19), 2 (20-29) y 3 (nivel 30) por nivel. **66 enemigos voladores** en total entre las dos dificultades.
+- Distribución: desde el nivel 1, con 1 volador (niveles 1-4), 2 (5-9), 1 (10-19), 2 (20-29) y 3 (nivel 30) por nivel. **94 enemigos voladores** en total entre las dos dificultades.
 
 ### 9.3 Cinco vidas en modo Difícil
 `js/game.js` ahora inicia con **5 vidas en ambos modos** (antes Difícil tenía 2). La dificultad sigue marcada por el tiempo, la velocidad y la densidad de enemigos/pinchos.
@@ -255,7 +255,26 @@ La repetición se hace con `_parallax()` y variación determinista (`_hash01()`)
 ### 9.4 Caché PWA
 `CACHE_NAME` en `sw.js` subió a `geane-aventuras-v7` para entregar los JS actualizados a instalaciones existentes.
 
-## 10. Verificación realizada
+## 10. Correcciones puntuales (tercera tanda, 2026-12-11)
+
+### 10.1 Monedas sobre pinchos
+Se afinó `_sanitizeCoins()` en `js/levels.js` con `_coinOverSpike()`. Una moneda se considera conflictiva **solo** si su centro cae sobre el ancho de un pincho y está a 96 px (3 tiles) o menos por encima de él. Las monedas altas, las que forman arcos de salto normales y las que ya estaban bien colocadas no se tocan.
+
+- Monedas reubicadas: **214** (en 36 niveles, incluido el nivel 5 en DIFÍCIL).
+- Monedas ocultas por falta de hueco: **0**.
+- Movimientos injustificados (monedas movidas sin estar sobre un pincho): **0**.
+- Comprobación final: **0 monedas quedan sobre pinchos** con ese criterio.
+
+### 10.2 Enemigos voladores en los niveles 1-9
+`_addFlyingEnemies()` ahora también coloca voladores al inicio de la aventura: **1** en los niveles 1-4 y **2** en los niveles 5-9 (incluye Nivel 1 y Nivel 5). La distribución del nivel 10 en adelante se mantiene intacta (1, 2 y 3 respectivamente).
+
+### 10.3 Vidas en Difícil
+Revisión completa: `Player` inicia con 5 vidas y `Game.startLevel()` vuelve a fijar `this.player.lives = 5` en cada partida nueva, al pasar de nivel y al reintentar. No existe ninguna partida guardada en `localStorage` (solo se guarda el récord `geane_high_score`), ni otra variable que escriba 2 vidas. El valor 2 que se veía en el Nivel 5 provenía del `game.js` antiguo todavía servido por la caché del Service Worker; con la caché v8 el navegador carga la versión de 5 vidas.
+
+### 10.4 Caché PWA
+`CACHE_NAME` en `sw.js` subió de `geane-aventuras-v7` a `geane-aventuras-v8` para forzar la actualización inmediata.
+
+## 11. Verificación realizada
 
 - Sintaxis validada con `node --check` en `js/audio.js`, `js/entities.js`,
   `js/game.js`, `js/levels.js`, `js/sprites.js` y `sw.js`.
@@ -264,11 +283,15 @@ La repetición se hace con `_parallax()` y variación determinista (`_hash01()`)
   `levels affected: 0`.
 - Fondo dibujado con un contexto simulado en los 60 niveles (3 posiciones de cámara)
   sin errores de ejecución.
-- 66 enemigos voladores distribuidos desde el nivel 10; ninguno fuera de los
+- 94 enemigos voladores distribuidos desde el nivel 1; ninguno fuera de los
   límites ni dentro de geometría sólida.
 - Al pisar un enemigo volador, pierde las alas y se convierte en caminante.
+- Ninguna moneda queda sobre pinchos, dentro de bloques/tuberías o sin superficie
+  alcanzable; no se ocultó ninguna moneda.
+- Vidas en Difícil verificadas en código: 5 al iniciar, al cambiar de nivel y al
+  reintentar; no hay partidas guardadas en `localStorage`.
 
-## 11. Registro de avances / pendientes
+## 12. Registro de avances / pendientes
 
 - [x] 60 niveles completos (30 fáciles + 30 difíciles) con 6 biomas.
 - [x] Física de plataformas, enemigos, bloques, monedas, pinchos, checkpoints y meta.
@@ -278,7 +301,9 @@ La repetición se hace con `_parallax()` y variación determinista (`_hash01()`)
 - [x] Volteo del sprite de Koopa según su dirección.
 - [x] Fondos temáticos con capas de parallax en los 6 biomas.
 - [x] Enemigos voladores (Paratroopa / murciélago) desde el nivel 10.
-- [x] 5 vidas iniciales también en modo Difícil.
+- [x] 5 vidas iniciales también en modo Difícil (confirmado en todos los flujos).
+- [x] Monedas sobre pinchos reubicadas sin tocar las correctas.
+- [x] Voladores también en los niveles 1-9.
 - [x] Documentación del estado del proyecto (este reporte).
 - [ ] Configurar repositorio remoto de GitHub (la carpeta no tenía ningún remoto;
       el commit local queda preparado).
