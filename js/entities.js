@@ -189,7 +189,7 @@ class Enemy {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.type = type; // 'goomba', 'spiky', 'piranha'
+    this.type = type; // 'goomba', 'koopa', 'spiky', 'piranha', 'paratroopa', 'bat'
     this.baseSpeed = speed;
     this.vx = -speed;
     this.facingRight = this.vx > 0;
@@ -200,6 +200,12 @@ class Enemy {
     this.isStomped = false;
     this.stompTimer = 0;
     this.frame = 0;
+
+    // Enemigos voladores: patrullan en el aire con vaivén senoidal.
+    this.isFlying = type === 'paratroopa' || type === 'bat';
+    this.baseY = y;
+    this.airAmplitude = 26;
+    this.phase = Math.random() * Math.PI * 2;
 
     // For piranha in pipes
     this.initialY = y;
@@ -221,6 +227,37 @@ class Enemy {
       const offset = Math.sin(this.piranhaTimer) * 36;
       this.y = this.initialY - Math.max(0, offset);
       this.frame += 0.15;
+      return;
+    }
+
+    if (this.isFlying) {
+      // Patrulla aérea: avanza, rebota y oscila arriba/abajo.
+      this.frame += 0.18;
+      this.x += this.vx;
+      if (this.vx !== 0) this.facingRight = this.vx > 0;
+
+      if (this.x < 24) {
+        this.x = 24;
+        this.vx = Math.abs(this.vx);
+      }
+      if (this.x + this.width > level.pixelWidth - 24) {
+        this.x = level.pixelWidth - 24 - this.width;
+        this.vx = -Math.abs(this.vx);
+      }
+
+      // Rebote contra muros, tuberías o bloques.
+      const aheadX = this.vx > 0 ? this.x + this.width : this.x;
+      if (level.isSolid(aheadX, this.y + this.height / 2)) {
+        this.vx = -this.vx;
+      }
+
+      // Vaivén senoidal suave, sin atravesar techo ni suelo.
+      this.phase += 0.05;
+      const nextY = this.baseY + Math.sin(this.phase) * this.airAmplitude;
+      if (!level.isSolid(this.x + this.width / 2, nextY + 4) &&
+          !level.isSolid(this.x + this.width / 2, nextY + this.height - 4)) {
+        this.y = nextY;
+      }
       return;
     }
 
@@ -271,6 +308,18 @@ class Enemy {
       return false;
     }
 
+    if (this.isFlying) {
+      // Al pisarla pierde las alas y cae como enemigo caminante.
+      this.isFlying = false;
+      this.type = this.type === 'bat' ? 'goomba' : 'koopa';
+      this.vx = (this.facingRight ? 1 : -1) * this.baseSpeed;
+      this.vy = 0;
+      window.soundFX.playStomp();
+      game.addScore(200);
+      game.floatingTexts.push(new FloatingText('+200', this.x + 4, this.y - 10));
+      return true;
+    }
+
     this.isStomped = true;
     this.vx = 0;
     this.vy = 0;
@@ -287,6 +336,10 @@ class Enemy {
       window.spriteRenderer.drawGoomba(ctx, this.x, this.y, this.width, this.height, this.frame, this.isStomped);
     } else if (this.type === 'koopa') {
       window.spriteRenderer.drawKoopa(ctx, this.x, this.y, this.width, this.height, this.frame, this.facingRight);
+    } else if (this.type === 'paratroopa') {
+      window.spriteRenderer.drawParatroopa(ctx, this.x, this.y, this.width, this.height, this.frame, this.facingRight, this.isStomped);
+    } else if (this.type === 'bat') {
+      window.spriteRenderer.drawBat(ctx, this.x, this.y, this.width, this.height, this.frame, this.facingRight, this.isStomped);
     } else if (this.type === 'spiky') {
       window.spriteRenderer.drawSpiky(ctx, this.x, this.y, this.width, this.height, this.frame);
     } else if (this.type === 'piranha') {

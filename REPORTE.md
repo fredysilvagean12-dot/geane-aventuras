@@ -67,7 +67,7 @@ geane-aventuras/
 - Colisiones con suelo, tuberías y bloques; límites del nivel y caída a pozos.
 
 ### Vida, daño y progreso
-- Vidas iniciales: **5 en fácil** y **2 en difícil**.
+- Vidas iniciales: **5 en ambos modos** (fácil y difícil).
 - Al recibir daño se pierde una vida y se obtiene invulnerabilidad temporal (90 frames) con parpadeo.
 - Caer a un pozo cuesta una vida y reaparece en el último checkpoint.
 - **Checkpoints** cada ~700 px, activados al pasar por ellos.
@@ -87,6 +87,7 @@ geane-aventuras/
 - **Goomba:** patrulla, se puede pisar.
 - **Koopa (tortuga):** patrulla, se puede pisar. Su sprite ahora mira hacia donde camina.
 - **Spiky (escarabajo con pinchos):** no se puede pisar; hace daño.
+- **Paratroopa y murciélago:** enemigos voladores con patrulla aérea y vaivén; se pueden pisar y entonces pierden las alas.
 - **Piranha:** sale y entra de las tuberías; no se puede pisar.
 - **Monedas:** animadas con giro.
 - **Bloques `?` / ladrillos:** interactivos, se golpean desde abajo.
@@ -115,7 +116,7 @@ geane-aventuras/
 ## 7. Los 60 niveles
 
 Cada nivel se genera en `js/levels.js` (30 casos para `easy` y 30 para `hard`).
-Totales actuales: **1.783 monedas** y **511 enemigos** repartidos entre los 60 niveles.
+Totales actuales: **1.783 monedas** y **577 enemigos** repartidos entre los 60 niveles (incluidos **66 voladores**).
 
 ### Niveles fáciles (1-30)
 | # | Nombre | Ancho | Monedas | Enemigos | Tuberías | Bloques | Pinchos |
@@ -129,27 +130,27 @@ Totales actuales: **1.783 monedas** y **511 enemigos** repartidos entre los 60 n
 | 7 | **Mundo 2-2: Cristales Azules** | 3400 px | 19 | 5 | 3 | 5 | 0 |
 | 8 | **Mundo 2-3: Pasaje Oscuro** | 3500 px | 31 | 6 | 3 | 7 | 0 |
 | 9 | **Mundo 2-4: Profundidades** | 3600 px | 18 | 7 | 3 | 5 | 0 |
-| 10 | **Mundo 2-5: Fin de Caverna** | 3700 px | 27 | 8 | 4 | 8 | 0 |
-| 11 | **Mundo 3-1: Dunas de Arena** | 3400 px | 28 | 5 | 3 | 6 | 0 |
-| 12 | **Mundo 3-2: Calor del Desierto** | 3500 px | 17 | 6 | 3 | 6 | 0 |
-| 13 | **Mundo 3-3: Oasis Perdido** | 3500 px | 23 | 6 | 3 | 8 | 2 |
-| 14 | **Mundo 3-4: Tormenta de Arena** | 3600 px | 17 | 7 | 3 | 7 | 3 |
-| 15 | **Mundo 3-5: Fin del Desierto** | 3700 px | 28 | 7 | 4 | 9 | 4 |
-| 16 | **Mundo 4-1: Cumbres Heladas** | 3400 px | 22 | 5 | 3 | 5 | 0 |
-| 17 | **Mundo 4-2: Glaciar Azul** | 3500 px | 17 | 7 | 3 | 7 | 3 |
-| 18 | **Mundo 4-3: Tundra Blanca** | 3600 px | 29 | 7 | 3 | 7 | 4 |
-| 19 | **Mundo 4-4: Ventisca** | 3700 px | 28 | 8 | 3 | 8 | 5 |
-| 20 | **Mundo 4-5: Montaña de Hielo** | 3800 px | 30 | 8 | 4 | 9 | 7 |
-| 21 | **Mundo 5-1: Cielo Nocturno** | 3500 px | 32 | 7 | 3 | 6 | 2 |
-| 22 | **Mundo 5-2: Estrellas Fugaces** | 3600 px | 19 | 8 | 3 | 7 | 5 |
-| 23 | **Mundo 5-3: Galaxia Oscura** | 3700 px | 32 | 8 | 3 | 9 | 8 |
-| 24 | **Mundo 5-4: Nebulosa Violeta** | 3800 px | 30 | 9 | 4 | 8 | 9 |
-| 25 | **Mundo 5-5: Coloso Nocturno** | 4000 px | 33 | 9 | 4 | 10 | 15 |
-| 26 | **Mundo 6-1: Volcán Dormido** | 3600 px | 23 | 8 | 3 | 7 | 8 |
-| 27 | **Mundo 6-2: Ríos de Lava** | 3700 px | 20 | 9 | 3 | 9 | 10 |
-| 28 | **Mundo 6-3: Caldera** | 3900 px | 34 | 9 | 4 | 9 | 17 |
-| 29 | **Mundo 6-4: Inferno** | 4200 px | 35 | 10 | 4 | 11 | 21 |
-| 30 | **Mundo 6-5: Corazón Volcánico** | 4500 px | 37 | 10 | 5 | 13 | 32 |
+| 10 | **Mundo 2-5: Fin de Caverna** | 3700 px | 27 | 9 | 4 | 8 | 0 |
+| 11 | **Mundo 3-1: Dunas de Arena** | 3400 px | 28 | 6 | 3 | 6 | 0 |
+| 12 | **Mundo 3-2: Calor del Desierto** | 3500 px | 17 | 7 | 3 | 6 | 0 |
+| 13 | **Mundo 3-3: Oasis Perdido** | 3500 px | 23 | 7 | 3 | 8 | 2 |
+| 14 | **Mundo 3-4: Tormenta de Arena** | 3600 px | 17 | 8 | 3 | 7 | 3 |
+| 15 | **Mundo 3-5: Fin del Desierto** | 3700 px | 28 | 8 | 4 | 9 | 4 |
+| 16 | **Mundo 4-1: Cumbres Heladas** | 3400 px | 22 | 6 | 3 | 5 | 0 |
+| 17 | **Mundo 4-2: Glaciar Azul** | 3500 px | 17 | 8 | 3 | 7 | 3 |
+| 18 | **Mundo 4-3: Tundra Blanca** | 3600 px | 29 | 8 | 3 | 7 | 4 |
+| 19 | **Mundo 4-4: Ventisca** | 3700 px | 28 | 9 | 3 | 8 | 5 |
+| 20 | **Mundo 4-5: Montaña de Hielo** | 3800 px | 30 | 10 | 4 | 9 | 7 |
+| 21 | **Mundo 5-1: Cielo Nocturno** | 3500 px | 32 | 9 | 3 | 6 | 2 |
+| 22 | **Mundo 5-2: Estrellas Fugaces** | 3600 px | 19 | 10 | 3 | 7 | 5 |
+| 23 | **Mundo 5-3: Galaxia Oscura** | 3700 px | 32 | 10 | 3 | 9 | 8 |
+| 24 | **Mundo 5-4: Nebulosa Violeta** | 3800 px | 30 | 11 | 4 | 8 | 9 |
+| 25 | **Mundo 5-5: Coloso Nocturno** | 4000 px | 33 | 11 | 4 | 10 | 15 |
+| 26 | **Mundo 6-1: Volcán Dormido** | 3600 px | 23 | 10 | 3 | 7 | 8 |
+| 27 | **Mundo 6-2: Ríos de Lava** | 3700 px | 20 | 11 | 3 | 9 | 10 |
+| 28 | **Mundo 6-3: Caldera** | 3900 px | 34 | 11 | 4 | 9 | 17 |
+| 29 | **Mundo 6-4: Inferno** | 4200 px | 35 | 12 | 4 | 11 | 21 |
+| 30 | **Mundo 6-5: Corazón Volcánico** | 4500 px | 37 | 13 | 5 | 13 | 32 |
 
 ### Niveles difíciles (1-30)
 | # | Nombre | Ancho | Monedas | Enemigos | Tuberías | Bloques | Pinchos |
@@ -163,27 +164,27 @@ Totales actuales: **1.783 monedas** y **511 enemigos** repartidos entre los 60 n
 | 7 | **Difícil 2-2: Lava Interminable** | 3700 px | 34 | 9 | 4 | 8 | 30 |
 | 8 | **Difícil 2-3: Grieta Ardiente** | 3900 px | 22 | 10 | 4 | 10 | 33 |
 | 9 | **Difícil 2-4: Montaña Ígnea** | 4100 px | 35 | 10 | 4 | 10 | 36 |
-| 10 | **Difícil 2-5: Volcán Final** | 4300 px | 37 | 10 | 5 | 11 | 48 |
-| 11 | **Difícil 3-1: Noche Eterna** | 3700 px | 34 | 9 | 3 | 7 | 30 |
-| 12 | **Difícil 3-2: Abismo Sideral** | 3900 px | 22 | 10 | 4 | 10 | 33 |
-| 13 | **Difícil 3-3: Constelación Oscura** | 4000 px | 37 | 10 | 4 | 10 | 36 |
-| 14 | **Difícil 3-4: Universo Hostil** | 4200 px | 35 | 10 | 5 | 11 | 48 |
-| 15 | **Difícil 3-5: Colapso Estelar** | 4500 px | 48 | 11 | 5 | 13 | 52 |
-| 16 | **Difícil 4-1: Dunas Malditas** | 3800 px | 22 | 10 | 3 | 7 | 36 |
-| 17 | **Difícil 4-2: Desierto de Fuego** | 4000 px | 36 | 10 | 4 | 10 | 36 |
-| 18 | **Difícil 4-3: Vórtice Arenoso** | 4100 px | 35 | 11 | 4 | 10 | 39 |
-| 19 | **Difícil 4-4: Tormenta Perpetua** | 4300 px | 48 | 11 | 5 | 11 | 52 |
-| 20 | **Difícil 4-5: Desierto Infernal** | 4500 px | 50 | 11 | 5 | 12 | 56 |
-| 21 | **Difícil 5-1: Glaciar Mortal** | 3900 px | 22 | 10 | 4 | 8 | 39 |
-| 22 | **Difícil 5-2: Tundra del Juicio** | 4100 px | 37 | 11 | 4 | 11 | 39 |
-| 23 | **Difícil 5-3: Avalancha de Hielo** | 4200 px | 35 | 11 | 4 | 10 | 42 |
-| 24 | **Difícil 5-4: Colapso Glacial** | 4400 px | 50 | 11 | 5 | 11 | 56 |
-| 25 | **Difícil 5-5: Montaña de Cristal** | 4700 px | 51 | 12 | 5 | 14 | 60 |
-| 26 | **Difícil 6-1: Pradera Infernal** | 4000 px | 32 | 11 | 4 | 9 | 39 |
-| 27 | **Difícil 6-2: Colinas del Caos** | 4300 px | 48 | 11 | 5 | 11 | 56 |
-| 28 | **Difícil 6-3: Valle Prohibido** | 4600 px | 38 | 12 | 5 | 12 | 60 |
-| 29 | **Difícil 6-4: Horizonte del Fin** | 4800 px | 51 | 12 | 5 | 15 | 60 |
-| 30 | **Difícil 6-5: La Prueba Final** | 5000 px | 54 | 12 | 5 | 17 | 64 |
+| 10 | **Difícil 2-5: Volcán Final** | 4300 px | 37 | 11 | 5 | 11 | 48 |
+| 11 | **Difícil 3-1: Noche Eterna** | 3700 px | 34 | 10 | 3 | 7 | 30 |
+| 12 | **Difícil 3-2: Abismo Sideral** | 3900 px | 22 | 11 | 4 | 10 | 33 |
+| 13 | **Difícil 3-3: Constelación Oscura** | 4000 px | 37 | 11 | 4 | 10 | 36 |
+| 14 | **Difícil 3-4: Universo Hostil** | 4200 px | 35 | 11 | 5 | 11 | 48 |
+| 15 | **Difícil 3-5: Colapso Estelar** | 4500 px | 48 | 12 | 5 | 13 | 52 |
+| 16 | **Difícil 4-1: Dunas Malditas** | 3800 px | 22 | 11 | 3 | 7 | 36 |
+| 17 | **Difícil 4-2: Desierto de Fuego** | 4000 px | 36 | 11 | 4 | 10 | 36 |
+| 18 | **Difícil 4-3: Vórtice Arenoso** | 4100 px | 35 | 12 | 4 | 10 | 39 |
+| 19 | **Difícil 4-4: Tormenta Perpetua** | 4300 px | 48 | 12 | 5 | 11 | 52 |
+| 20 | **Difícil 4-5: Desierto Infernal** | 4500 px | 50 | 13 | 5 | 12 | 56 |
+| 21 | **Difícil 5-1: Glaciar Mortal** | 3900 px | 22 | 12 | 4 | 8 | 39 |
+| 22 | **Difícil 5-2: Tundra del Juicio** | 4100 px | 37 | 13 | 4 | 11 | 39 |
+| 23 | **Difícil 5-3: Avalancha de Hielo** | 4200 px | 35 | 13 | 4 | 10 | 42 |
+| 24 | **Difícil 5-4: Colapso Glacial** | 4400 px | 50 | 13 | 5 | 11 | 56 |
+| 25 | **Difícil 5-5: Montaña de Cristal** | 4700 px | 51 | 14 | 5 | 14 | 60 |
+| 26 | **Difícil 6-1: Pradera Infernal** | 4000 px | 32 | 13 | 4 | 9 | 39 |
+| 27 | **Difícil 6-2: Colinas del Caos** | 4300 px | 48 | 13 | 5 | 11 | 56 |
+| 28 | **Difícil 6-3: Valle Prohibido** | 4600 px | 38 | 14 | 5 | 12 | 60 |
+| 29 | **Difícil 6-4: Horizonte del Fin** | 4800 px | 51 | 14 | 5 | 15 | 60 |
+| 30 | **Difícil 6-5: La Prueba Final** | 5000 px | 54 | 15 | 5 | 17 | 64 |
 
 ## 8. Correcciones aplicadas (2026-12-10)
 
@@ -226,15 +227,48 @@ Las monedas y enemigos siguen siendo alcanzables.
   `ctx.scale(-1, 1)` cuando camina hacia la izquierda. El dibujo original mira a la
   derecha, así que la cabeza apunta siempre en el sentido del movimiento.
 
-## 9. Verificación realizada
+## 9. Nuevas mejoras (segunda tanda, 2026-12-10)
+
+### 9.1 Fondos temáticos con detalle y parallax
+Se ampliaron los seis fondos de `js/levels.js` con varias capas decorativas que se dibujan **detrás de las plataformas**, cada una con su propio factor de parallax para dar profundidad sin confundirse con los obstáculos:
+
+| Tema | Capas añadidas |
+|------|----------------|
+| Pradera | Sol, montañas lejanas, nubes procedurales, colinas medias y arbustos cercanos. |
+| Caverna / subterráneo | Muro de ladrillos, columnas con antorchas parpadeantes, estalactitas, estalagmitas y cristales luminosos. |
+| Volcán | Volcanes lejanos con lava, montañas, humo, resplandor de lava, burbujas, brasas y rocas de obsidiana. |
+| Desierto | Pirámides con cara iluminada, dos capas de dunas, cactus y rocas. |
+| Nieve / hielo | Montañas nevadas con cumbres blancas, pinos nevados, nubes invernales y copos. |
+| Noche | Estrellas titilantes, luna con cráteres, silueta de montañas, niebla y luciérnagas. |
+
+La repetición se hace con `_parallax()` y variación determinista (`_hash01()`), de modo que la decoración no parpadea al mover la cámara.
+
+### 9.2 Enemigos voladores
+- Nuevos tipos `paratroopa` (tortuga con alas) y `bat` (murciélago), elegidos según el bioma: murciélago en caverna, volcán y noche; paratroopa en pradera, desierto y nieve.
+- Vuelan con patrulla horizontal y vaivén senoidal, rebotan en muros/bordes y voltean su sprite según la dirección.
+- Se pueden derrotar saltando encima: al pisarlas pierden las alas y caen como enemigo caminante.
+- Distribución: a partir del nivel 10, con 1 volador (niveles 10-19), 2 (20-29) y 3 (nivel 30) por nivel. **66 enemigos voladores** en total entre las dos dificultades.
+
+### 9.3 Cinco vidas en modo Difícil
+`js/game.js` ahora inicia con **5 vidas en ambos modos** (antes Difícil tenía 2). La dificultad sigue marcada por el tiempo, la velocidad y la densidad de enemigos/pinchos.
+
+### 9.4 Caché PWA
+`CACHE_NAME` en `sw.js` subió a `geane-aventuras-v7` para entregar los JS actualizados a instalaciones existentes.
+
+## 10. Verificación realizada
 
 - Sintaxis validada con `node --check` en `js/audio.js`, `js/entities.js`,
   `js/game.js`, `js/levels.js`, `js/sprites.js` y `sw.js`.
 - Los 60 niveles se construyen sin errores en Node.
 - Prueba de colocaciones: `TOTAL issues: { coins: 0, enemies: 0, flags: 0 }`,
   `levels affected: 0`.
+- Fondo dibujado con un contexto simulado en los 60 niveles (3 posiciones de cámara)
+  sin errores de ejecución.
+- 66 enemigos voladores distribuidos desde el nivel 10; ninguno fuera de los
+  límites ni dentro de geometría sólida.
+- Al pisar un enemigo volador, pierde las alas y se convierte en caminante.
 
-## 10. Registro de avances / pendientes
+## 11. Registro de avances / pendientes
 
 - [x] 60 niveles completos (30 fáciles + 30 difíciles) con 6 biomas.
 - [x] Física de plataformas, enemigos, bloques, monedas, pinchos, checkpoints y meta.
@@ -242,6 +276,9 @@ Las monedas y enemigos siguen siendo alcanzables.
 - [x] PWA instalable con funcionamiento offline.
 - [x] Saneamiento de colocaciones en los 60 niveles.
 - [x] Volteo del sprite de Koopa según su dirección.
+- [x] Fondos temáticos con capas de parallax en los 6 biomas.
+- [x] Enemigos voladores (Paratroopa / murciélago) desde el nivel 10.
+- [x] 5 vidas iniciales también en modo Difícil.
 - [x] Documentación del estado del proyecto (este reporte).
 - [ ] Configurar repositorio remoto de GitHub (la carpeta no tenía ningún remoto;
       el commit local queda preparado).

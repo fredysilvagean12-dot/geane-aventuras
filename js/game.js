@@ -199,7 +199,9 @@ class Game {
     // Create player
     const PlayerClass = (typeof window !== 'undefined' && window.Player) ? window.Player : Player;
     this.player = new PlayerClass(60, 360);
-    this.player.lives = this.difficulty === 'hard' ? 2 : 5;
+    // Ambos modos comienzan con 5 vidas; la dificultad se nota en el tiempo,
+    // la velocidad y la cantidad de enemigos/pinchos.
+    this.player.lives = 5;
 
     // Start background music safely
     try {

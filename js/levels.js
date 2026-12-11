@@ -40,6 +40,8 @@ class Level {
     } else {
       this.buildHardLevel(this.levelNumber);
     }
+    // Enemigos voladores a partir del nivel 10.
+    this._addFlyingEnemies();
     // Reubica banderas, monedas y enemigos que hayan quedado dentro de
     // tuberías, bloques o pinchos (o sobre un hueco sin suelo).
     this.sanitizePlacements();
@@ -79,7 +81,12 @@ class Level {
 
   addEnemy(x, y, speed, type) {
     // Instancia real de Enemy: se mueve, colisiona y se puede pisar.
-    this.enemies.push(new Enemy(x, y, 32, 32, type || 'goomba', speed || 1));
+    let t = type || 'goomba';
+    // 'flying' elige la criatura voladora según el bioma del nivel.
+    if (t === 'flying') {
+      t = (this.theme === 2 || this.theme === 3 || this.theme === 6) ? 'bat' : 'paratroopa';
+    }
+    this.enemies.push(new Enemy(x, y, 32, 32, t, speed || 1));
   }
 
   addCoinRow(x1, x2, y) {
@@ -147,6 +154,33 @@ class Level {
   _addCheckpoints(every) {
     for (let cx = every; cx < this.pixelWidth - 400; cx += every) {
       this.checkpoints.push({ x: cx, triggered: false });
+    }
+  }
+
+  // Reparte enemigos voladores en zonas de aire libre y esquivables.
+  _addFlyingEnemies() {
+    const n = this.levelNumber;
+    if (n < 10) return;
+    const groundY = this.groundY || 416;
+    const count = 1 + Math.floor((n - 10) / 10); // 1, 2 o 3 según el nivel
+    const rects = this._placementRects();
+
+    for (let i = 0; i < count; i++) {
+      const baseX = 700 + Math.floor(((this.pixelWidth - 1100) * (i + 0.5)) / count);
+      let placed = false;
+      let x = baseX;
+
+      for (let attempt = 0; attempt < 30 && !placed; attempt++) {
+        const y = groundY - 130 - ((i * 47 + attempt * 29) % 90);
+        const rect = { x, y, w: 32, h: 32 };
+        if (x > 200 && x < this.pixelWidth - 300 && this._rectIsFree(rect, rects, 6)) {
+          this.addEnemy(x, y, 1.05 + n * 0.02, 'flying');
+          placed = true;
+        } else {
+          x += 64;
+          if (x > this.pixelWidth - 300) x = 400 + attempt * 32;
+        }
+      }
     }
   }
 
@@ -228,6 +262,35 @@ class Level {
     const groundY = this.groundY || 416;
     for (const enemy of this.enemies) {
       const r = { x: enemy.x, y: enemy.y, w: enemy.width, h: enemy.height };
+
+      // Los voladores no necesitan suelo: solo aire libre y altura válida.
+      if (enemy.isFlying) {
+        const inAir = enemy.y > 32 && enemy.y + enemy.height < groundY - 24;
+        if (this._rectIsFree(r, rects, 6) && inAir) continue;
+
+        let placed = false;
+        outer:
+        for (let d = 0; d <= 640; d += 32) {
+          for (const dir of d === 0 ? [1] : [1, -1]) {
+            for (const dy of [0, -32, 32, -64, 64]) {
+              const x = enemy.x + d * dir;
+              const y = enemy.y + dy;
+              if (x < 32 || x + enemy.width > this.pixelWidth - 32) continue;
+              if (y < 32 || y + enemy.height > groundY - 24) continue;
+              const cand = { x, y, w: enemy.width, h: enemy.height };
+              if (!this._rectIsFree(cand, rects, 6)) continue;
+              enemy.x = x;
+              enemy.y = y;
+              enemy.baseY = y;
+              placed = true;
+              break outer;
+            }
+          }
+        }
+        if (!placed) enemy.isAlive = false;
+        continue;
+      }
+
       const feetOk = this.isSolid(enemy.x + enemy.width / 2, enemy.y + enemy.height + 2);
       if (this._rectIsFree(r, rects, 0) && feetOk) continue;
 
@@ -466,14 +529,51 @@ class Level {
     }
   }
 
+  // ─── FONDOS TEMÁTICOS CON PARALLAX ────────────────────────────────────────
+
+  // Pseudo-aleatorio determinista: el mismo índice da siempre el mismo valor,
+  // así la decoración no "parpadea" mientras la cámara se mueve.
+  _hash01(n) {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  // Repite una capa decorativa a lo ancho de la pantalla con parallax.
+  _parallax(cameraX, factor, spacing, cw, callback) {
+    const shift = cameraX * factor;
+    const first = Math.floor(shift / spacing) - 1;
+    const last = first + Math.ceil(cw / spacing) + 2;
+    for (let k = first; k <= last; k++) {
+      callback(k * spacing - shift, k);
+    }
+  }
+
   _drawPradera(ctx, cameraX, cw, ch) {
-    // Sky gradient
     const grad = ctx.createLinearGradient(0, 0, 0, ch);
     grad.addColorStop(0, '#4080f0');
     grad.addColorStop(1, '#80b8ff');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cw, ch);
-    // Clouds
+
+    // Sol
+    ctx.fillStyle = 'rgba(255,248,180,0.9)';
+    ctx.beginPath();
+    ctx.arc(cw * 0.82, 68, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Montañas lejanas
+    this._parallax(cameraX, 0.10, 460, cw, (sx, k) => {
+      const h = 110 + this._hash01(k) * 90;
+      ctx.fillStyle = 'rgba(105,160,220,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 240, 400);
+      ctx.lineTo(sx, 400 - h);
+      ctx.lineTo(sx + 240, 400);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Nubes del nivel
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
     for (const cloud of this.clouds) {
       const sx = cloud.x - cameraX * 0.5;
@@ -487,20 +587,99 @@ class Level {
       ctx.ellipse(sx + cloud.w * 0.4, cloud.y + 6, cloud.w * 0.5, 16, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Hills
-    ctx.fillStyle = '#3a9a3a';
+
+    // Nubes procedurales (capa media)
+    this._parallax(cameraX, 0.42, 300, cw, (sx, k) => {
+      const y = 50 + this._hash01(k) * 70;
+      const s = 0.7 + this._hash01(k + 3) * 0.6;
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(sx, y, 38 * s, 14 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx - 26 * s, y + 5 * s, 22 * s, 10 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + 26 * s, y + 4 * s, 20 * s, 9 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Colinas medias
+    this._parallax(cameraX, 0.22, 330, cw, (sx, k) => {
+      const r = 90 + this._hash01(k + 7) * 70;
+      ctx.fillStyle = 'rgba(56,140,80,0.75)';
+      ctx.beginPath();
+      ctx.arc(sx, 410, r, Math.PI, 0);
+      ctx.fill();
+    });
+
+    // Colinas del nivel (capa cercana)
+    ctx.fillStyle = 'rgba(42,122,52,0.85)';
     for (const hill of this.hills) {
       const sx = hill.x - cameraX * 0.3;
       ctx.beginPath();
       ctx.arc(sx, hill.y, hill.r, Math.PI, 0);
       ctx.fill();
     }
+
+    // Arbustos cercanos
+    this._parallax(cameraX, 0.55, 190, cw, (sx, k) => {
+      const r = 26 + this._hash01(k + 11) * 22;
+      ctx.fillStyle = 'rgba(30,110,50,0.7)';
+      ctx.beginPath();
+      ctx.arc(sx, 416, r, Math.PI, 0);
+      ctx.arc(sx + r * 1.4, 416, r * 0.8, Math.PI, 0);
+      ctx.fill();
+    });
   }
 
   _drawCaverna(ctx, cameraX, cw, ch) {
-    ctx.fillStyle = '#0a1128';
+    const grad = ctx.createLinearGradient(0, 0, 0, ch);
+    grad.addColorStop(0, '#05081a');
+    grad.addColorStop(1, '#101a3a');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cw, ch);
-    // Stalactites at top
+
+    // Muro de ladrillos al fondo
+    this._parallax(cameraX, 0.12, 96, cw, (sx, k) => {
+      for (let row = 0; row < 7; row++) {
+        const y = 60 + row * 52;
+        const off = (row % 2) * 48;
+        ctx.fillStyle = 'rgba(38,52,96,0.35)';
+        ctx.fillRect(sx + off, y, 88, 44);
+        ctx.strokeStyle = 'rgba(12,18,44,0.8)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(sx + off, y, 88, 44);
+      }
+    });
+
+    // Columnas con antorchas
+    this._parallax(cameraX, 0.28, 460, cw, (sx, k) => {
+      const top = 120;
+      const h = 300;
+      ctx.fillStyle = '#1b2450';
+      ctx.fillRect(sx, top, 44, h);
+      ctx.fillStyle = '#2b3768';
+      ctx.fillRect(sx + 6, top, 10, h);
+      ctx.fillStyle = '#0d1230';
+      ctx.fillRect(sx - 6, top - 12, 56, 14);
+      ctx.fillRect(sx - 6, top + h - 10, 56, 14);
+
+      // Antorcha con llama parpadeante
+      const flick = 0.75 + 0.25 * Math.sin(Date.now() * 0.012 + k * 2.1);
+      ctx.fillStyle = '#5d4037';
+      ctx.fillRect(sx + 18, top + 64, 8, 26);
+      ctx.fillStyle = 'rgba(255,120,0,0.25)';
+      ctx.beginPath();
+      ctx.arc(sx + 22, top + 58, 26 * flick, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff6d00';
+      ctx.beginPath();
+      ctx.ellipse(sx + 22, top + 56, 6 * flick, 12 * flick, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd600';
+      ctx.beginPath();
+      ctx.ellipse(sx + 22, top + 58, 3 * flick, 7 * flick, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Estalactitas del techo
     ctx.fillStyle = '#1a2050';
     for (let i = 0; i < 20; i++) {
       const sx = (i * 160 - (cameraX * 0.4) % 160);
@@ -511,9 +690,29 @@ class Level {
       ctx.closePath();
       ctx.fill();
     }
-    // Crystal glow
-    ctx.fillStyle = 'rgba(40,80,200,0.1)';
-    ctx.fillRect(0, 350, cw, ch);
+
+    // Estalagmitas y cristales luminosos
+    this._parallax(cameraX, 0.5, 260, cw, (sx, k) => {
+      const y = 330 + this._hash01(k) * 50;
+      ctx.fillStyle = 'rgba(0,229,255,0.35)';
+      ctx.beginPath();
+      ctx.moveTo(sx, y);
+      ctx.lineTo(sx + 8, y - 28);
+      ctx.lineTo(sx + 16, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(120,255,255,0.5)';
+      ctx.beginPath();
+      ctx.moveTo(sx + 8, y);
+      ctx.lineTo(sx + 8, y - 20);
+      ctx.lineTo(sx + 13, y);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Niebla baja
+    ctx.fillStyle = 'rgba(40,80,200,0.10)';
+    ctx.fillRect(0, 370, cw, ch - 370);
   }
 
   _drawVolcan(ctx, cameraX, cw, ch) {
@@ -523,18 +722,84 @@ class Level {
     grad.addColorStop(1, '#ff4400');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cw, ch);
-    // Lava glow at bottom
+
+    // Volcanes lejanos con lava en la cima
+    this._parallax(cameraX, 0.10, 520, cw, (sx, k) => {
+      const h = 150 + this._hash01(k) * 80;
+      ctx.fillStyle = 'rgba(70,15,12,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 260, 410);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + 260, 410);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,90,0,0.7)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 28, 410 - h + 18);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + 28, 410 - h + 18);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Montañas medias
+    this._parallax(cameraX, 0.22, 340, cw, (sx, k) => {
+      const h = 90 + this._hash01(k + 4) * 70;
+      ctx.fillStyle = 'rgba(45,10,10,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 180, 410);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + 180, 410);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Humo volcánico
+    this._parallax(cameraX, 0.3, 280, cw, (sx, k) => {
+      const y = 40 + this._hash01(k) * 60;
+      ctx.fillStyle = 'rgba(60,30,30,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(sx, y, 44, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx - 30, y + 8, 24, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Resplandor de lava
     ctx.fillStyle = 'rgba(255,80,0,0.3)';
     ctx.fillRect(0, ch - 60, cw, 60);
-    // Embers
+
+    // Burbujas de lava
+    for (const b of this.lavaBubbles) {
+      const sx = b.x - cameraX * 0.5;
+      if (sx < -20 || sx > cw + 20) continue;
+      const r = 4 + Math.sin(b.phase + Date.now() * 0.004) * 2;
+      ctx.fillStyle = 'rgba(255,180,0,0.75)';
+      ctx.beginPath();
+      ctx.arc(sx, b.y - Math.abs(Math.sin(b.phase + Date.now() * 0.002)) * 10, Math.max(2, r), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Brasas flotantes
     for (let i = 0; i < 15; i++) {
-      const ex = (i * 200 - (cameraX * 0.6) % (this.pixelWidth + 200)) % cw;
+      const ex = ((i * 200 - (cameraX * 0.6)) % cw + cw) % cw;
       const ey = ch - 30 - Math.abs(Math.sin(i * 0.7 + Date.now() * 0.001)) * 60;
       ctx.fillStyle = `rgba(255,${100 + i * 10},0,0.7)`;
       ctx.beginPath();
       ctx.arc(ex, ey, 3, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Rocas de obsidiana cercanas
+    this._parallax(cameraX, 0.5, 220, cw, (sx, k) => {
+      const r = 18 + this._hash01(k) * 20;
+      ctx.fillStyle = 'rgba(20,10,10,0.8)';
+      ctx.beginPath();
+      ctx.moveTo(sx - r, 416);
+      ctx.lineTo(sx, 416 - r);
+      ctx.lineTo(sx + r * 0.8, 416);
+      ctx.closePath();
+      ctx.fill();
+    });
   }
 
   _drawDesierto(ctx, cameraX, cw, ch) {
@@ -544,19 +809,70 @@ class Level {
     grad.addColorStop(1, '#c8973a');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cw, ch);
-    // Sun
+
+    // Sol
     ctx.fillStyle = '#fff8c0';
     ctx.beginPath();
     ctx.arc(cw * 0.8, 60, 35, 0, Math.PI * 2);
     ctx.fill();
-    // Sand dunes
-    ctx.fillStyle = '#d8b060';
-    for (let i = 0; i < 8; i++) {
-      const sx = (i * 500 - (cameraX * 0.3) % 500) % (cw + 200) - 100;
+
+    // Pirámides lejanas
+    this._parallax(cameraX, 0.08, 620, cw, (sx, k) => {
+      const h = 150 + this._hash01(k) * 70;
+      const w = 180;
+      ctx.fillStyle = 'rgba(196,150,80,0.7)';
       ctx.beginPath();
-      ctx.ellipse(sx, 400, 180, 50, 0, Math.PI, 0);
+      ctx.moveTo(sx - w, 410);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + w, 410);
+      ctx.closePath();
       ctx.fill();
-    }
+      // Cara iluminada
+      ctx.fillStyle = 'rgba(230,190,110,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(sx, 410 - h);
+      ctx.lineTo(sx + w, 410);
+      ctx.lineTo(sx + 10, 410);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Dunas medias
+    this._parallax(cameraX, 0.18, 420, cw, (sx, k) => {
+      ctx.fillStyle = '#e0b45e';
+      ctx.beginPath();
+      ctx.ellipse(sx, 415, 230, 60, 0, Math.PI, 0);
+      ctx.fill();
+    });
+
+    // Dunas cercanas
+    this._parallax(cameraX, 0.32, 360, cw, (sx, k) => {
+      ctx.fillStyle = '#c8973a';
+      ctx.beginPath();
+      ctx.ellipse(sx, 420, 200, 44, 0, Math.PI, 0);
+      ctx.fill();
+    });
+
+    // Cactus del fondo
+    this._parallax(cameraX, 0.5, 240, cw, (sx, k) => {
+      if (this._hash01(k + 2) < 0.35) return;
+      const h = 36 + this._hash01(k) * 30;
+      ctx.fillStyle = 'rgba(46,94,42,0.85)';
+      ctx.fillRect(sx, 416 - h, 8, h);
+      ctx.fillRect(sx - 8, 416 - h * 0.65, 8, 10);
+      ctx.fillRect(sx - 8, 416 - h * 0.65 - 8, 5, 18);
+      ctx.fillRect(sx + 8, 416 - h * 0.5, 8, 8);
+      ctx.fillRect(sx + 11, 416 - h * 0.5 - 8, 5, 16);
+    });
+
+    // Rocas
+    this._parallax(cameraX, 0.45, 170, cw, (sx, k) => {
+      const r = 12 + this._hash01(k + 9) * 16;
+      ctx.fillStyle = 'rgba(150,100,50,0.75)';
+      ctx.beginPath();
+      ctx.ellipse(sx, 416, r, r * 0.6, 0, Math.PI, 0);
+      ctx.fill();
+    });
   }
 
   _drawNieve(ctx, cameraX, cw, ch) {
@@ -565,7 +881,61 @@ class Level {
     grad.addColorStop(1, '#d8ecff');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cw, ch);
-    // Snowflakes
+
+    // Montañas nevadas del horizonte
+    this._parallax(cameraX, 0.08, 420, cw, (sx, k) => {
+      const h = 140 + this._hash01(k) * 90;
+      ctx.fillStyle = 'rgba(150,180,220,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 250, 410);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + 250, 410);
+      ctx.closePath();
+      ctx.fill();
+      // Cima nevada
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 60, 410 - h + 70);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + 60, 410 - h + 70);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Bosque de pinos nevados
+    this._parallax(cameraX, 0.28, 150, cw, (sx, k) => {
+      const h = 60 + this._hash01(k) * 50;
+      ctx.fillStyle = 'rgba(38,80,70,0.8)';
+      for (let i = 0; i < 3; i++) {
+        const yy = 416 - h + i * (h / 3);
+        ctx.beginPath();
+        ctx.moveTo(sx, yy);
+        ctx.lineTo(sx - 16 + i * 3, yy + h / 2);
+        ctx.lineTo(sx + 16 - i * 3, yy + h / 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Nieve sobre la copa
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.beginPath();
+      ctx.moveTo(sx, 416 - h);
+      ctx.lineTo(sx - 6, 416 - h + 14);
+      ctx.lineTo(sx + 6, 416 - h + 14);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Nubes invernales
+    this._parallax(cameraX, 0.42, 300, cw, (sx, k) => {
+      const y = 50 + this._hash01(k) * 60;
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(sx, y, 42, 15, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx - 26, y + 5, 22, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Copos de nieve
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     for (const sf of this.snowflakes) {
       const sx = sf.x - cameraX * 0.4;
@@ -573,9 +943,10 @@ class Level {
         ctx.fillRect(sx, sf.y, 4, 4);
       }
     }
-    // Ice shimmer at ground
+
+    // Brillo de hielo en el suelo
     ctx.fillStyle = 'rgba(200,230,255,0.3)';
-    ctx.fillRect(0, 390, cw, ch);
+    ctx.fillRect(0, 390, cw, ch - 390);
   }
 
   _drawNoche(ctx, cameraX, cw, ch) {
@@ -584,22 +955,58 @@ class Level {
     grad.addColorStop(1, '#0a1535');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, cw, ch);
-    // Stars
+
+    // Estrellas titilantes
     for (const star of this.stars) {
-      const sx = star.x - cameraX * 0.1;
-      if (sx > -5 && sx < cw + 5) {
-        const alpha = 0.6 + 0.4 * Math.sin(star.phase + Date.now() * 0.001);
-        ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-        ctx.beginPath();
-        ctx.arc(sx % cw, star.y, star.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const sx = ((star.x - cameraX * 0.1) % cw + cw) % cw;
+      const alpha = 0.6 + 0.4 * Math.sin(star.phase + Date.now() * 0.001);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(sx, star.y, star.r, 0, Math.PI * 2);
+      ctx.fill();
     }
-    // Moon
-    ctx.fillStyle = 'rgba(255,255,220,0.9)';
+
+    // Luna con cráteres
+    ctx.fillStyle = 'rgba(255,255,220,0.95)';
     ctx.beginPath();
-    ctx.arc(cw * 0.15, 70, 28, 0, Math.PI * 2);
+    ctx.arc(cw * 0.15, 70, 30, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = 'rgba(220,220,180,0.5)';
+    ctx.beginPath();
+    ctx.arc(cw * 0.15 - 9, 63, 6, 0, Math.PI * 2);
+    ctx.arc(cw * 0.15 + 10, 78, 4, 0, Math.PI * 2);
+    ctx.arc(cw * 0.15 + 2, 86, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Silueta de montañas lejanas
+    this._parallax(cameraX, 0.15, 380, cw, (sx, k) => {
+      const h = 90 + this._hash01(k) * 70;
+      ctx.fillStyle = 'rgba(10,16,40,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 200, 410);
+      ctx.lineTo(sx, 410 - h);
+      ctx.lineTo(sx + 200, 410);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Niebla baja
+    this._parallax(cameraX, 0.3, 320, cw, (sx, k) => {
+      ctx.fillStyle = 'rgba(80,110,180,0.15)';
+      ctx.beginPath();
+      ctx.ellipse(sx, 380, 160, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Luciérnagas
+    this._parallax(cameraX, 0.6, 210, cw, (sx, k) => {
+      const y = 300 + this._hash01(k + 5) * 90;
+      const glow = 0.4 + 0.6 * Math.abs(Math.sin(Date.now() * 0.002 + k));
+      ctx.fillStyle = `rgba(180,255,120,${glow})`;
+      ctx.beginPath();
+      ctx.arc(sx, y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
   }
 
   // ─── EASY LEVELS ──────────────────────────────────────────────────────────

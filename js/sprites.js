@@ -342,6 +342,94 @@ class SpriteRenderer {
     ctx.restore();
   }
 
+  // Draw Paratroopa (Koopa con alas)
+  drawParatroopa(ctx, x, y, width, height, frame, facingRight = true, isStomped = false) {
+    if (!isStomped) {
+      const flap = Math.sin(frame * Math.PI * 2) * 5;
+      ctx.save();
+      for (const side of [-1, 1]) {
+        ctx.fillStyle = side < 0 ? '#e3f2fd' : '#ffffff';
+        ctx.strokeStyle = '#90caf9';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(
+          x + width / 2 + side * (width / 2 + 5),
+          y + height * 0.42 - flap,
+          12, 6, side * 0.6, 0, Math.PI * 2
+        );
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    this.drawKoopa(ctx, x, y, width, height, frame, facingRight);
+  }
+
+  // Draw Bat (murciélago volador)
+  drawBat(ctx, x, y, width, height, frame, facingRight = true, isStomped = false) {
+    ctx.save();
+    ctx.translate(x + width / 2, y + height / 2);
+    if (!facingRight) ctx.scale(-1, 1);
+
+    if (isStomped) {
+      ctx.fillStyle = '#4a148c';
+      ctx.fillRect(-width / 2 - 2, 5, width + 4, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-9, 6, 5, 3);
+      ctx.fillRect(4, 6, 5, 3);
+      ctx.restore();
+      return;
+    }
+
+    const flap = Math.sin(frame * Math.PI * 2) * 8;
+
+    // Wings
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = side < 0 ? '#5e1a8a' : '#6a1b9a';
+      ctx.beginPath();
+      ctx.moveTo(side * 4, -2);
+      ctx.quadraticCurveTo(side * (width / 2 + 10), -12 - flap, side * (width / 2 + 7), 10);
+      ctx.quadraticCurveTo(side * (width / 2 - 2), 3, side * 4, 8);
+      ctx.closePath();
+      ctx.fill();
+      // Membrane ribs
+      ctx.strokeStyle = '#311b52';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(side * 5, 0);
+      ctx.lineTo(side * (width / 2 + 4), 6);
+      ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = '#4a148c';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 8, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.fillStyle = '#311b52';
+    ctx.beginPath();
+    ctx.moveTo(-6, -7); ctx.lineTo(-9, -15); ctx.lineTo(-2, -9); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(4, -8); ctx.lineTo(7, -16); ctx.lineTo(9, -7); ctx.closePath(); ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = '#ffeb3b';
+    ctx.fillRect(1, -4, 4, 4);
+    ctx.fillRect(6, -4, 3, 4);
+    ctx.fillStyle = '#111111';
+    ctx.fillRect(3, -3, 2, 2);
+    ctx.fillRect(7, -3, 1.5, 2);
+
+    // Fangs
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(1, 6, 2, 3);
+    ctx.fillRect(5, 6, 2, 3);
+
+    ctx.restore();
+  }
+
   // Draw Spiky Enemy / Beetle (Fast & Spiky)
   drawSpiky(ctx, x, y, width, height, frame) {
     ctx.save();
