@@ -274,7 +274,16 @@ Revisión completa: `Player` inicia con 5 vidas y `Game.startLevel()` vuelve a f
 ### 10.4 Caché PWA
 `CACHE_NAME` en `sw.js` subió de `geane-aventuras-v7` a `geane-aventuras-v8` para forzar la actualización inmediata.
 
-## 11. Verificación realizada
+## 11. Mejora de jugabilidad (2026-12-11): aceleración con RUN
+
+El botón **B (RUN)** ya activaba `keys.run` al mantenerlo presionado, tanto en pantalla (táctil, por identificador de dedo) como con **Shift / X / Z / J** en teclado. Lo que faltaba era la transición al soltarlo:
+
+- `js/entities.js`: la velocidad máxima horizontal es **3.8** al caminar y **5.8** al correr (≈1.53x), mientras se mueva a izquierda o derecha.
+- Al soltar RUN, la velocidad ya no se recorta de golpe: ahora desciende progresivamente (`overspeedDecel = 0.22` por frame) hasta volver a 3.8 en unos 10 frames.
+- El estado se limpia correctamente al perder el foco de la ventana (`blur`), por lo que el botón no se queda “pegado”.
+- `CACHE_NAME` en `sw.js` subió de `geane-aventuras-v8` a `geane-aventuras-v9`.
+
+## 12. Verificación realizada
 
 - Sintaxis validada con `node --check` en `js/audio.js`, `js/entities.js`,
   `js/game.js`, `js/levels.js`, `js/sprites.js` y `sw.js`.
@@ -290,8 +299,10 @@ Revisión completa: `Player` inicia con 5 vidas y `Game.startLevel()` vuelve a f
   alcanzable; no se ocultó ninguna moneda.
 - Vidas en Difícil verificadas en código: 5 al iniciar, al cambiar de nivel y al
   reintentar; no hay partidas guardadas en `localStorage`.
+- RUN simulado en ambos sentidos: 40 frames mantenido alcanza `vx = 5.80`
+  (≈1.53x); al soltar baja de forma progresiva (5.58 → 3.80 en ~10 frames).
 
-## 12. Registro de avances / pendientes
+## 13. Registro de avances / pendientes
 
 - [x] 60 niveles completos (30 fáciles + 30 difíciles) con 6 biomas.
 - [x] Física de plataformas, enemigos, bloques, monedas, pinchos, checkpoints y meta.
@@ -304,6 +315,7 @@ Revisión completa: `Player` inicia con 5 vidas y `Game.startLevel()` vuelve a f
 - [x] 5 vidas iniciales también en modo Difícil (confirmado en todos los flujos).
 - [x] Monedas sobre pinchos reubicadas sin tocar las correctas.
 - [x] Voladores también en los niveles 1-9.
+- [x] Botón B (RUN) acelera a 5.8 y vuelve suavemente a 3.8 al soltarlo.
 - [x] Documentación del estado del proyecto (este reporte).
 - [ ] Configurar repositorio remoto de GitHub (la carpeta no tenía ningún remoto;
       el commit local queda preparado).

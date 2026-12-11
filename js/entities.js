@@ -361,10 +361,11 @@ class Player {
     this.vx = 0;
     this.vy = 0;
 
-    // Movement parameters
+    // Movement parameters (RUN = 5.8, aprox. 1.53x la velocidad normal)
     this.walkSpeed = 3.8;
     this.runSpeed = 5.8;
     this.accel = 0.50;
+    this.overspeedDecel = 0.22; // frenado suave al soltar RUN
     this.friction = 0.80;
     this.gravity = 0.36;
     this.jumpForce = -14.5;
@@ -472,14 +473,25 @@ class Player {
     }
 
     // 4. Movement input
+    // RUN (botón B en pantalla / Shift o X en teclado) eleva la velocidad
+    // máxima mientras se mantiene; al soltarlo se vuelve a la normal con
+    // una desaceleración progresiva en lugar de un corte brusco.
     const maxSpeed = keys.run ? this.runSpeed : this.walkSpeed;
     if (keys.left) {
-      this.vx -= this.accel;
-      if (this.vx < -maxSpeed) this.vx = -maxSpeed;
+      if (this.vx > -maxSpeed) {
+        this.vx -= this.accel;
+        if (this.vx < -maxSpeed) this.vx = -maxSpeed;
+      } else {
+        this.vx = Math.min(-maxSpeed, this.vx + this.overspeedDecel);
+      }
       this.facingRight = false;
     } else if (keys.right) {
-      this.vx += this.accel;
-      if (this.vx > maxSpeed) this.vx = maxSpeed;
+      if (this.vx < maxSpeed) {
+        this.vx += this.accel;
+        if (this.vx > maxSpeed) this.vx = maxSpeed;
+      } else {
+        this.vx = Math.max(maxSpeed, this.vx - this.overspeedDecel);
+      }
       this.facingRight = true;
     } else {
       this.vx *= this.friction;

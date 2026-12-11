@@ -1,5 +1,5 @@
 // Service Worker for Geane Aventuras (Offline PWA)
-const CACHE_NAME = 'geane-aventuras-v8';
+const CACHE_NAME = 'geane-aventuras-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
