@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#e52521">
+  <title>Geane Aventuras - Plataformas 2D</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Container for letterboxed 16:9 responsive display -->
+  <div id="game-container">
+    <canvas id="gameCanvas" width="854" height="480"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" style="display: none;">
+      <div class="hud-item">
+        <span class="hud-label">GEANE</span>
+        <span id="hud-score" class="hud-val">000000</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">MONEDAS</span>
+        <span id="hud-coins" class="hud-val">🪙 00</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">MUNDO</span>
+        <span id="hud-world" class="hud-val">1-1</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">TIEMPO</span>
+        <span id="hud-time" class="hud-val">400</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">VIDAS</span>
+        <span id="hud-lives" class="hud-val">❤️ 5</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">MODO</span>
+        <span id="hud-difficulty" class="hud-val">FÁCIL</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-pause" class="hud-btn" title="Pausar" aria-label="Pausa">⏸</button>
+        <button id="btn-mute" class="hud-btn" title="Sonido" aria-label="Sonido">🔊</button>
+        <button id="btn-fullscreen" class="hud-btn" title="Pantalla Completa" aria-label="Pantalla completa">⛶</button>
+      </div>
+    </div>
+
+    <!-- On-screen Mobile Touch Controls -->
+    <div id="touch-controls" style="display: none;">
+      <!-- Left D-Pad -->
+      <div class="touch-left-cluster">
+        <button id="btn-left" class="touch-btn dpad-btn" aria-label="Izquierda">
+          <span>◀</span>
+        </button>
+        <button id="btn-right" class="touch-btn dpad-btn" aria-label="Derecha">
+          <span>▶</span>
+        </button>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="touch-right-cluster">
+        <button id="btn-run" class="touch-btn action-btn btn-run-style" aria-label="Correr">
+          <span class="btn-letter">B</span>
+          <span class="btn-subtext">RUN</span>
+        </button>
+        <button id="btn-jump" class="touch-btn action-btn btn-jump-style" aria-label="Saltar">
+          <span class="btn-letter">A</span>
+          <span class="btn-subtext">SALTAR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="start-screen" class="overlay-screen">
+      <div class="title-banner">
+        <h1 class="game-title">GEANE</h1>
+        <h2 class="game-subtitle">★ AVENTURAS ★</h2>
+      </div>
+
+      <div class="character-preview-card">
+        <div class="retro-badge">¡SUPER PLATAFORMAS 2D!</div>
+        <p class="game-desc">Acompaña a Geane a través de praderas, cavernas y fortalezas para llegar a la bandera de meta.</p>
+      </div>
+
+      <!-- Difficulty Selector -->
+      <div class="difficulty-box">
+        <div class="diff-title">ELIGE TU DIFICULTAD:</div>
+        <div class="diff-options">
+          <button id="opt-easy" type="button" class="diff-btn selected">
+            <div class="diff-name">🌿 MODO FÁCIL</div>
+            <div class="diff-detail">5 Vidas • Enemigos lentos • Más margen de error</div>
+          </button>
+          <button id="opt-hard" type="button" class="diff-btn">
+            <div class="diff-name">🔥 MODO DIFÍCIL</div>
+            <div class="diff-detail">2 Vidas • Enemigos veloces • Más pinchos</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Level Selector -->
+      <div class="level-selector-box">
+        <div class="diff-title">SELECCIONA NIVEL:</div>
+        <div class="level-nav">
+          <button id="btn-lvl-prev" type="button" class="lvl-nav-btn">◀</button>
+          <div class="level-display">
+            <span class="level-num-label">NIVEL</span>
+            <span id="selected-level-num" class="level-num-val">01</span>
+            <span id="selected-level-name" class="level-name-label">Valle Soleado</span>
+          </div>
+          <button id="btn-lvl-next" type="button" class="lvl-nav-btn">▶</button>
+        </div>
+        <div class="level-progress-bar">
+          <div id="level-progress-fill" class="level-progress-fill" style="width:3.33%"></div>
+        </div>
+      </div>
+
+      <button id="btn-start-game" type="button" class="arcade-start-btn">
+        ▶ ¡JUGAR AHORA!
+      </button>
+
+      <div class="high-score-bar">
+        <span>RÉCORD HISTÓRICO: </span>
+        <span id="high-score-val">000000</span> PTS
+      </div>
+
+      <div class="controls-guide">
+        <div class="guide-item">📱 <strong>Táctil:</strong> Botones ◀ ▶ para moverte | <strong>A</strong> Salta | <strong>B</strong> Corre</div>
+        <div class="guide-item">💻 <strong>Teclado:</strong> Flechas / A-D | Espacio o W para saltar | Shift para correr</div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-card">
+        <h2>JUEGO EN PAUSA</h2>
+        <p>Tómate un respiro</p>
+        <div class="modal-actions">
+          <button class="modal-btn resume-btn">▶ REANUDAR</button>
+          <button class="modal-btn retry-btn">🔄 REINICIAR</button>
+          <button class="modal-btn exit-btn">🏠 MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Clear Modal -->
+    <div id="level-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-card victory-card">
+        <div class="star-icon">⭐</div>
+        <h2 id="level-clear-title">¡NIVEL SUPERADO!</h2>
+        <p id="level-clear-bonus">Bonus de tiempo: +0 PTS</p>
+        <button class="modal-btn resume-btn">¡SIGUIENTE NIVEL! ▶</button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-card gameover-card">
+        <div class="skull-icon">💀</div>
+        <h2>¡FIN DEL JUEGO!</h2>
+        <p id="gameover-score">Puntaje: 000000</p>
+        <div class="modal-actions">
+          <button class="modal-btn retry-btn">🔄 INTENTAR DE NUEVO</button>
+          <button class="modal-btn exit-btn">🏠 MENÚ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Game Victory Modal -->
+    <div id="victory-modal" class="modal-overlay" style="display: none;">
+      <div class="modal-card grand-victory-card">
+        <div class="trophy-icon">🏆</div>
+        <h2>¡VICTORIA TOTAL!</h2>
+        <h3>¡HAS COMPLETADO LOS 30 NIVELES!</h3>
+        <p id="victory-score">Puntaje Final: 0</p>
+        <p id="victory-coins">Monedas Totales: 0</p>
+        <p class="victory-congrats">¡Geane ha conquistado la Fortaleza y es el nuevo campeón!</p>
+        <div class="modal-actions">
+          <button class="modal-btn resume-btn">👑 JUGAR OTRA VEZ</button>
+          <button class="modal-btn exit-btn">🏠 MENÚ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portrait Mode Orientation Prompt -->
+    <div id="rotate-prompt">
+      <div class="rotate-phone-animation">📱 ↻</div>
+      <h2>GIRA TU CELULAR</h2>
+      <p>Para la mejor experiencia estilo Super Mario, juega en modo horizontal (Landscape).</p>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
