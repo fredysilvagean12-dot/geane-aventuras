@@ -10,6 +10,7 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.util.Log;
 import android.view.MotionEvent;
 
 import org.json.JSONObject;
@@ -39,11 +40,19 @@ public class Game {
     private static final String STATE_GAME_OVER = "GAME_OVER";
     private static final String STATE_VICTORY = "VICTORY";
 
+    private static final String TAG = "GeaneGame";
     private static final int MAX_LEVELS = 30;
 
+    private final Object stateLock = new Object();
     private final Context context;
     private final SharedPreferences prefs;
     private final Map<String, JSONObject> levelData = new HashMap<>();
+    private final LinearGradient menuGradient = new LinearGradient(
+            0, 0, 0, HEIGHT, 0xFF1A237E, 0xFF5C94FC, Shader.TileMode.CLAMP);
+    private final Typeface monoBold = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
+    private final RectF buttonDrawRect = new RectF();
+    private final RectF hudBarRect = new RectF(8, 6, WIDTH - 8, 44);
+    private final RectF panelRect = new RectF();
 
     private String state = STATE_MENU;
     private String difficulty = "easy";
@@ -78,6 +87,7 @@ public class Game {
     private final RectF levelNext = new RectF(WIDTH / 2f + 76, 274, WIDTH / 2f + 116, 314);
 
     private final RectF pauseButton = new RectF(WIDTH - 54, 10, WIDTH - 14, 46);
+    private final RectF pauseBarRect = new RectF(pauseButton);
     private final RectF leftButton = new RectF(24, 386, 104, 466);
     private final RectF rightButton = new RectF(112, 386, 192, 466);
     private final RectF jumpButton = new RectF(676, 372, 764, 460);
@@ -113,6 +123,7 @@ public class Game {
             }
         } catch (Exception e) {
             // Si los datos no cargan, el juego muestra el menú pero no podrá iniciar.
+            Log.e(TAG, "Error cargando assets/levels.json", e);
             levelData.clear();
         }
     }
@@ -126,6 +137,7 @@ public class Game {
     // ───────────────────────────── ESTADOS ─────────────────────────────
 
     private void startGame() {
+        if (levelData.isEmpty()) return;
         state = STATE_PLAYING;
         victory = false;
         score = 0;
@@ -190,7 +202,9 @@ public class Game {
     }
 
     public void onHostPause() {
-        if (STATE_PLAYING.equals(state)) state = STATE_PAUSED;
+        synchronized (stateLock) {
+            if (STATE_PLAYING.equals(state)) state = STATE_PAUSED;
+        }
     }
 
     public void onHostResume() {
@@ -198,16 +212,18 @@ public class Game {
     }
 
     public boolean onBackPressed() {
-        if (STATE_PLAYING.equals(state)) {
-            state = STATE_PAUSED;
-            return true;
+        synchronized (stateLock) {
+            if (STATE_PLAYING.equals(state)) {
+                state = STATE_PAUSED;
+                return true;
+            }
+            if (STATE_PAUSED.equals(state) || STATE_LEVEL_CLEAR.equals(state)
+                    || STATE_GAME_OVER.equals(state) || STATE_VICTORY.equals(state)) {
+                returnToMenu();
+                return true;
+            }
+            return false;
         }
-        if (STATE_PAUSED.equals(state) || STATE_LEVEL_CLEAR.equals(state)
-                || STATE_GAME_OVER.equals(state) || STATE_VICTORY.equals(state)) {
-            returnToMenu();
-            return true;
-        }
-        return false;
     }
 
     // ───────────────────────────── PUNTUACIÓN ─────────────────────────────
@@ -244,6 +260,12 @@ public class Game {
     // ───────────────────────────── ACTUALIZACIÓN ─────────────────────────────
 
     public void update() {
+        synchronized (stateLock) {
+            updateLocked();
+        }
+    }
+
+    private void updateLocked() {
         frameCounter++;
         if (!STATE_PLAYING.equals(state)) return;
         if (player == null || level == null) return;
@@ -355,6 +377,12 @@ public class Game {
     // ───────────────────────────── DIBUJADO ─────────────────────────────
 
     public void render(Canvas c) {
+        synchronized (stateLock) {
+            renderLocked(c);
+        }
+    }
+
+    private void renderLocked(Canvas c) {
         if (STATE_MENU.equals(state)) {
             drawMenu(c);
             return;
@@ -409,7 +437,7 @@ public class Game {
     // ── Menú principal ──
 
     private void drawMenu(Canvas c) {
-        paint.setShader(new LinearGradient(0, 0, 0, HEIGHT, 0xFF1A237E, 0xFF5C94FC, Shader.TileMode.CLAMP));
+        paint.setShader(menuGradient);
         c.drawRect(0, 0, WIDTH, HEIGHT, paint);
         paint.setShader(null);
 
@@ -426,7 +454,7 @@ public class Game {
         paint.setColor(0xFF8D5524);
         c.drawRect(0, 442, WIDTH, HEIGHT, paint);
 
-        text.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        text.setTypeface(monoBold);
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(52);
         text.setStyle(Paint.Style.STROKE);
@@ -477,12 +505,12 @@ public class Game {
 
     private void drawButton(Canvas c, RectF r, String label, boolean selected) {
         paint.setColor(selected ? 0xFFFFC107 : 0xAA263238);
-        RectF rr = new RectF(r);
-        c.drawRoundRect(rr, 12, 12, paint);
+        buttonDrawRect.set(r);
+        c.drawRoundRect(buttonDrawRect, 12, 12, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(3);
         paint.setColor(selected ? 0xFFFFF8E1 : 0xFF90A4AE);
-        c.drawRoundRect(rr, 12, 12, paint);
+        c.drawRoundRect(buttonDrawRect, 12, 12, paint);
         paint.setStyle(Paint.Style.FILL);
         text.setTextSize(20);
         text.setColor(selected ? 0xFF3E2723 : 0xFFECEFF1);
@@ -501,12 +529,11 @@ public class Game {
 
     private void drawHud(Canvas c) {
         paint.setColor(0x99000000);
-        RectF bar = new RectF(8, 6, WIDTH - 8, 44);
-        c.drawRoundRect(bar, 10, 10, paint);
+        c.drawRoundRect(hudBarRect, 10, 10, paint);
         paint.setColor(0x33FFFFFF);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1);
-        c.drawRoundRect(bar, 10, 10, paint);
+        c.drawRoundRect(hudBarRect, 10, 10, paint);
         paint.setStyle(Paint.Style.FILL);
 
         text.setTextSize(12);
@@ -525,11 +552,10 @@ public class Game {
         c.drawText("hard".equals(difficulty) ? "DIFÍCIL" : "FÁCIL", 660, 30, text);
 
         paint.setColor(0xFFFFC107);
-        RectF pb = new RectF(pauseButton);
-        c.drawRoundRect(pb, 8, 8, paint);
+        c.drawRoundRect(pauseBarRect, 8, 8, paint);
         paint.setColor(0xFF3E2723);
-        c.drawRect(pb.left + 9, pb.top + 8, pb.left + 14, pb.bottom - 8, paint);
-        c.drawRect(pb.right - 14, pb.top + 8, pb.right - 9, pb.bottom - 8, paint);
+        c.drawRect(pauseBarRect.left + 9, pauseBarRect.top + 8, pauseBarRect.left + 14, pauseBarRect.bottom - 8, paint);
+        c.drawRect(pauseBarRect.right - 14, pauseBarRect.top + 8, pauseBarRect.right - 9, pauseBarRect.bottom - 8, paint);
 
         text.setTextAlign(Paint.Align.CENTER);
     }
@@ -582,12 +608,12 @@ public class Game {
 
     private void drawPanel(Canvas c, float top, float bottom) {
         paint.setColor(0xF21A237E);
-        RectF panel = new RectF(WIDTH / 2f - 240, top, WIDTH / 2f + 240, bottom);
-        c.drawRoundRect(panel, 18, 18, paint);
+        panelRect.set(WIDTH / 2f - 240, top, WIDTH / 2f + 240, bottom);
+        c.drawRoundRect(panelRect, 18, 18, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(3);
         paint.setColor(0xFFFFD54F);
-        c.drawRoundRect(panel, 18, 18, paint);
+        c.drawRoundRect(panelRect, 18, 18, paint);
         paint.setStyle(Paint.Style.FILL);
     }
 
@@ -671,6 +697,13 @@ public class Game {
     // ───────────────────────────── ENTRADA TÁCTIL ─────────────────────────────
 
     public void handleTouch(MotionEvent e, float scale, float offsetX, float offsetY) {
+        if (scale <= 0f) return;
+        synchronized (stateLock) {
+            handleTouchLocked(e, scale, offsetX, offsetY);
+        }
+    }
+
+    private void handleTouchLocked(MotionEvent e, float scale, float offsetX, float offsetY) {
         int action = e.getActionMasked();
         int index = e.getActionIndex();
         int id = e.getPointerId(index);

@@ -281,7 +281,7 @@ public final class SpriteRenderer {
 
         int save = c.save();
         if (flicker) {
-            c.saveLayerAlpha(null, 115);
+            c.saveLayerAlpha(x - 20, y - 55, x + w + 20, y + h + 10, 115);
         }
         c.translate(x + w / 2, y + h);
         if (!facingRight) c.scale(-1, 1);

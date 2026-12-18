@@ -1,45 +1,28 @@
 # ESTADO.md
 
-**Última actualización:** 2026-12-17
+**Última actualización:** 2026-12-18
 
 ## Lo completado
 
-- Íconos `ic_launcher.png` y `ic_launcher_round.png` generados en mipmap-mdpi,
-  hdpi, xhdpi, xxhdpi y xxxhdpi desde `icon-512.png` (porque
-  `/sdcard/Download/imagen.png` no existía).
-- Proyecto Android nativo en `android/` (Java 17, AGP 8.5.2, Gradle 8.9,
-  compileSdk/targetSdk 34, minSdk 21).
-- Juego portado de forma nativa con SurfaceView + Canvas: 60 niveles
-  (`assets/levels.json`), física del jugador, enemigos, bloques, monedas,
-  checkpoints, bandera/castillo, cámara, HUD, menú, pausa, game over y victoria.
-- Pantalla completa inmersiva en horizontal (`sensorLandscape`).
-- Controles táctiles multi-touch (◀ ▶ A B) con márgenes de seguridad.
-- Compilación local verificada en Termux con `aapt2` nativo:
-  - APK debug: `android/app/build/outputs/apk/debug/app-debug.apk`
-  - APK release: `android/app/build/outputs/apk/release/app-release.apk`
-  - AAB release: `android/app/build/outputs/bundle/release/app-release.aab`
-- Copias finales:
-  - `/sdcard/Download/GeaneAventura.apk`
-  - `/sdcard/Download/GeaneAventura.aab`
-- Workflow de GitHub Actions creado en `.github/workflows/build.yml`.
-- Documentación: `REPORTE_PROYECTO.md`.
+- Diagnóstico del cierre al abrir la app Android (`com.geane.aventura`) en Android 16 (SDK 36):
+  - `MainActivity.java`: movido `hideSystemUi()` después de `setContentView(gameView)` y diferido con `gameView.post(this::hideSystemUi)` para no acceder a `WindowInsetsController` antes de adjuntar la vista.
+  - `GameView.java`: añadida protección de ciclo de vida del `SurfaceHolder` (`lifecycleLock`, `surfaceReady`, `surface.isValid()`), cálculo seguro de escala desde el `Canvas`, espera limpia de hilo y captura de `IllegalArgumentException`/`IllegalStateException` en `lockCanvas()`/`unlockCanvasAndPost()` durante la transición inicial a `sensorLandscape`.
+  - `Game.java`: sincronización (`stateLock`) entre eventos táctiles del hilo UI y el bucle de actualización/dibujado, además de reutilización de objetos gráficos (`LinearGradient`, `Typeface`, `RectF`).
+  - `SpriteRenderer.java`: `saveLayerAlpha` acotado a las dimensiones de la jugadora.
+  - Movido `windowLayoutInDisplayCutoutMode` de `res/values-v27/styles.xml` a `res/values-v28/styles.xml`.
+- Documentación actualizada en `REPORTE_PROYECTO.md`.
 
-## Archivos modificados / creados
+## Archivos modificados
 
-- `android/` (proyecto completo: Gradle, manifest, recursos, Java, assets, tools)
-- `.github/workflows/build.yml`
+- `android/app/src/main/java/com/geane/aventura/MainActivity.java`
+- `android/app/src/main/java/com/geane/aventura/GameView.java`
+- `android/app/src/main/java/com/geane/aventura/Game.java`
+- `android/app/src/main/java/com/geane/aventura/SpriteRenderer.java`
+- `android/app/src/main/res/values-v28/styles.xml` (movido desde `res/values-v27/styles.xml`)
 - `REPORTE_PROYECTO.md`
 - `ESTADO.md`
-- `/sdcard/Download/GeaneAventura.apk` (fuera del repositorio)
-- `/sdcard/Download/GeaneAventura.aab` (fuera del repositorio)
 
 ## Siguiente paso exacto
 
-1. Instalar `/sdcard/Download/GeaneAventura.apk` en el teléfono y probar el
-   juego (menú, nivel 1, controles, pausa).
-2. Si se desea el ícono definitivo: copiar la imagen a
-   `/sdcard/Download/imagen.png` y volver a generar los mipmap con Pillow.
-3. Configurar el remote de GitHub (`git remote add origin <URL>`), hacer push
-   y descargar los artefactos del workflow **Build Android APK y AAB**.
-4. Para publicar en Play Store: crear un keystore propio y reemplazar la firma
-   de release (ahora usa la firma de depuración).
+1. Subir el commit a GitHub (`fredysilvagean12-dot/geane-aventuras`) y verificar en GitHub Actions que compilen en verde `GeaneAventura-APK` y `GeaneAventura-AAB`.
+2. Descargar el nuevo `app-release.apk` compilado por GitHub Actions e instalarlo en el dispositivo (desinstalando previamente la versión anterior si fuera necesario).

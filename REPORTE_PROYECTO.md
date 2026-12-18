@@ -1,11 +1,10 @@
 # REPORTE_PROYECTO.md — Geane Aventura (Android nativo)
 
-> **Fecha:** 2026-12-17
+> **Fecha:** 2026-12-18
 > **Proyecto:** Geane Aventura
 > **Paquete:** `com.geane.aventura`
 > **Versión:** 1.0 (versionCode 1)
-> **APK instalable:** `/sdcard/Download/GeaneAventura.apk`
-> **AAB:** `/sdcard/Download/GeaneAventura.aab`
+> **Repositorio GitHub:** https://github.com/fredysilvagean12-dot/geane-aventuras
 
 ---
 
@@ -32,13 +31,13 @@ Pasos realizados:
    reimplementaron en Java la física del jugador, enemigos, bloques, monedas,
    checkpoints, bandera/castillo, cámara, HUD, menús, pausa, game over y
    victoria. Todos los sprites se dibujan proceduralmente con `Canvas`.
-4. **Compilación.** Se compiló localmente en Termux con Gradle 8.9 y el SDK de
-   Android de Termux. Para evitar el error de arquitectura se apuntó `aapt2`
-   al binario nativo arm64 de Termux con
-   `-Pandroid.aapt2FromMavenOverride=$PREFIX/bin/aapt2`.
-   Se generaron APK debug, APK release y AAB release; el APK final se copió a
-   `/sdcard/Download/GeaneAventura.apk` y el AAB a
-   `/sdcard/Download/GeaneAventura.aab`.
+4. **Corrección de cierre inmediato al abrir y compilación en la nube.**
+   - En `MainActivity.java`: se movió `hideSystemUi()` después de `setContentView(gameView)` y `gameView.post(this::hideSystemUi)`, evitando acceder a `getInsetsController()` antes de inicializar la vista raíz en Android 11–16.
+   - En `GameView.java`: se añadió sincronización del ciclo de vida (`lifecycleLock`, `surfaceReady`, `surface.isValid()`), cálculo de escala en `updateViewport`, espera segura al detener el hilo de render y manejo de excepciones (`IllegalArgumentException` / `IllegalStateException`) en `lockCanvas()` / `unlockCanvasAndPost()` durante la rotación inicial a `sensorLandscape`.
+   - En `Game.java`: se añadió sincronización (`stateLock`) entre eventos táctiles (hilo UI) y `update()` / `render()` (hilo de juego), además de preasignar `LinearGradient`, `Typeface` y rectángulos reutilizables.
+   - En `SpriteRenderer.java`: se acotó `saveLayerAlpha` al área de la jugadora.
+   - Se movió `windowLayoutInDisplayCutoutMode` de `values-v27` a `values-v28`.
+   - Se configuró la compilación automática en GitHub Actions (`.github/workflows/build.yml`) para generar el APK y el AAB sin compilar localmente en Termux.
 
 ---
 
@@ -62,6 +61,7 @@ geane-aventuras/
 │           ├── res/mipmap-*/ic_launcher.png
 │           ├── res/values/strings.xml
 │           ├── res/values/styles.xml
+│           ├── res/values-v28/styles.xml
 │           └── java/com/geane/aventura/
 │               ├── MainActivity.java     # Actividad inmersiva horizontal
 │               ├── GameView.java         # SurfaceView + bucle fijo a 60 FPS
@@ -135,40 +135,16 @@ los artefactos `GeaneAventura-APK` y `GeaneAventura-AAB`.
 5. Controles táctiles: ◀ ▶ mover, **A** saltar, **B** correr. En el HUD, el
    botón superior derecho pausa.
 
-### Compilar localmente en Termux
+### Compilar en la nube (GitHub Actions)
 
-Requisitos: JDK 17+, Gradle 8.9, Android SDK con `platforms/android-34` y
-`build-tools/34.0.0`, y `aapt2` de Termux (`pkg install aapt`).
+Cada push a `main` dispara el workflow **Build Android APK y AAB** (`.github/workflows/build.yml`), generando dos artefactos descargables desde la pestaña **Actions** del repositorio:
 
-```bash
-cd ~/geane-aventuras/android
-./build-termux.sh
-```
-
-El script usa:
-
-```bash
-gradle :app:assembleDebug :app:assembleRelease :app:bundleRelease \
-  -Pandroid.aapt2FromMavenOverride="$PREFIX/bin/aapt2"
-```
-
-Salidas:
-
-- `android/app/build/outputs/apk/debug/app-debug.apk`
-- `android/app/build/outputs/apk/release/app-release.apk`
-- `android/app/build/outputs/bundle/release/app-release.aab`
-
-### Compilar en la nube
-
-Subir el repositorio a GitHub y ejecutar el workflow **Build Android APK y AAB**.
-Los APK/AAB quedan como artefactos descargables de la ejecución.
+- `GeaneAventura-APK` (`app-release.apk`)
+- `GeaneAventura-AAB` (`app-release.aab`)
 
 ### Repositorio
 
-`~/geane-aventuras` ya es un repositorio Git, pero **no tiene remote
-configurado**, por lo que no existe todavía un enlace público de GitHub. Al
-añadir `git remote add origin <URL>` y hacer push, el workflow compilará en la
-nube.
+- https://github.com/fredysilvagean12-dot/geane-aventuras
 
 ---
 
